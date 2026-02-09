@@ -1,0 +1,2474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ansible Production Guide - 100+ Server Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #FF6B35;
+            --secondary: #004E89;
+            --accent: #00D9FF;
+            --success: #2ECC71;
+            --warning: #F39C12;
+            --danger: #E74C3C;
+            --dark: #1a1a2e;
+            --darker: #0f0f1e;
+            --light: #f8f9fa;
+            --code-bg: #282c34;
+            --gradient-1: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --gradient-2: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --gradient-3: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--darker);
+            color: var(--light);
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            background: var(--gradient-1);
+            padding: 60px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(102, 126, 234, 0.3);
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: drift 20s linear infinite;
+        }
+
+        @keyframes drift {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
+        }
+
+        h1 {
+            font-family: 'Space Mono', monospace;
+            font-size: 3.5em;
+            font-weight: 800;
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 1;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            letter-spacing: -2px;
+        }
+
+        .subtitle {
+            font-size: 1.3em;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+            font-weight: 300;
+        }
+
+        .nav-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .nav-card {
+            background: var(--dark);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 4px solid var(--primary);
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--gradient-1);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .nav-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(255, 107, 53, 0.3);
+        }
+
+        .nav-card:hover::before {
+            opacity: 0.1;
+        }
+
+        .nav-card h3 {
+            position: relative;
+            z-index: 1;
+            font-size: 1.3em;
+            margin-bottom: 10px;
+            color: var(--accent);
+        }
+
+        .nav-card p {
+            position: relative;
+            z-index: 1;
+            font-size: 0.95em;
+            opacity: 0.8;
+        }
+
+        .section {
+            background: var(--dark);
+            padding: 40px;
+            margin-bottom: 30px;
+            border-radius: 20px;
+            border: 2px solid rgba(255, 107, 53, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: var(--gradient-2);
+        }
+
+        h2 {
+            font-family: 'Space Mono', monospace;
+            font-size: 2.5em;
+            margin-bottom: 30px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        h2::before {
+            content: '▸';
+            font-size: 1.2em;
+            color: var(--accent);
+        }
+
+        h3 {
+            font-size: 1.8em;
+            margin: 30px 0 20px 0;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        h4 {
+            font-size: 1.3em;
+            margin: 25px 0 15px 0;
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        .concept-box {
+            background: rgba(0, 217, 255, 0.1);
+            border-left: 5px solid var(--accent);
+            padding: 25px;
+            margin: 25px 0;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+
+        .concept-box.warning {
+            background: rgba(243, 156, 18, 0.1);
+            border-left-color: var(--warning);
+        }
+
+        .concept-box.success {
+            background: rgba(46, 204, 113, 0.1);
+            border-left-color: var(--success);
+        }
+
+        .concept-box.danger {
+            background: rgba(231, 76, 60, 0.1);
+            border-left-color: var(--danger);
+        }
+
+        .concept-title {
+            font-weight: 700;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        code {
+            background: var(--code-bg);
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9em;
+            color: var(--accent);
+            border: 1px solid rgba(0, 217, 255, 0.3);
+        }
+
+        pre {
+            background: var(--code-bg);
+            padding: 25px;
+            border-radius: 12px;
+            overflow-x: auto;
+            margin: 20px 0;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            border: none;
+            display: block;
+            font-size: 0.95em;
+            line-height: 1.6;
+            color: #abb2bf;
+        }
+
+        .code-header {
+            background: var(--gradient-1);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px 8px 0 0;
+            font-weight: 600;
+            font-size: 0.9em;
+            margin-bottom: -5px;
+            display: inline-block;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .yaml { color: #e06c75; }
+        .key { color: #61afef; }
+        .string { color: #98c379; }
+        .comment { color: #5c6370; font-style: italic; }
+        .number { color: #d19a66; }
+        .boolean { color: #c678dd; }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin: 25px 0;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-3px);
+            border-color: var(--accent);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin: 5px 5px 5px 0;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .badge-primary { background: var(--primary); color: white; }
+        .badge-secondary { background: var(--secondary); color: white; }
+        .badge-success { background: var(--success); color: white; }
+        .badge-warning { background: var(--warning); color: var(--darker); }
+        .badge-info { background: var(--accent); color: var(--darker); }
+
+        ul, ol {
+            margin-left: 30px;
+            margin-top: 15px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 12px;
+            line-height: 1.8;
+        }
+
+        li strong {
+            color: var(--accent);
+        }
+
+        .architecture-diagram {
+            background: rgba(0, 78, 137, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            border: 2px dashed var(--secondary);
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .flow-step {
+            display: inline-block;
+            padding: 15px 25px;
+            background: var(--gradient-3);
+            color: var(--darker);
+            border-radius: 10px;
+            margin: 10px;
+            font-weight: 600;
+            box-shadow: 0 5px 15px rgba(79, 172, 254, 0.3);
+        }
+
+        .arrow {
+            display: inline-block;
+            margin: 0 10px;
+            font-size: 1.5em;
+            color: var(--accent);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        th {
+            background: var(--gradient-1);
+            padding: 15px;
+            text-align: left;
+            font-weight: 700;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 700;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: 40px;
+            margin: 30px 0;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 15px;
+            top: 0;
+            bottom: 0;
+            width: 3px;
+            background: var(--gradient-1);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+            padding-left: 20px;
+        }
+
+        .timeline-item::before {
+            content: '●';
+            position: absolute;
+            left: -28px;
+            top: 0;
+            font-size: 1.5em;
+            color: var(--accent);
+        }
+
+        .expandable {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .expandable-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+
+        .expandable-content.active {
+            max-height: 5000px;
+            transition: max-height 0.5s ease-in;
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2em; }
+            h2 { font-size: 1.8em; }
+            .grid-2 { grid-template-columns: 1fr; }
+            .nav-grid { grid-template-columns: 1fr; }
+        }
+
+        .toc {
+            background: rgba(102, 126, 234, 0.1);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 40px;
+            border: 2px solid rgba(102, 126, 234, 0.3);
+        }
+
+        .toc h3 {
+            color: var(--primary);
+            margin-top: 0;
+        }
+
+        .toc ul {
+            list-style: none;
+            margin-left: 0;
+        }
+
+        .toc li {
+            margin-bottom: 8px;
+        }
+
+        .toc a {
+            color: var(--accent);
+            text-decoration: none;
+            transition: all 0.3s;
+            display: inline-block;
+        }
+
+        .toc a:hover {
+            color: var(--primary);
+            transform: translateX(10px);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🚀 Ansible Production Mastery</h1>
+            <div class="subtitle">Complete Guide for Managing 100+ Servers Across IONOS & AWS</div>
+        </header>
+
+        <div class="toc">
+            <h3>📚 Table of Contents</h3>
+            <ul>
+                <li><a href="#fundamentals">1. Ansible Fundamentals</a></li>
+                <li><a href="#architecture">2. Architecture & Components</a></li>
+                <li><a href="#installation">3. Installation & Setup</a></li>
+                <li><a href="#inventory">4. Inventory Management (Multi-Cloud)</a></li>
+                <li><a href="#playbooks">5. Playbooks & Tasks</a></li>
+                <li><a href="#roles">6. Roles & Organization</a></li>
+                <li><a href="#variables">7. Variables & Facts</a></li>
+                <li><a href="#templates">8. Templates (Jinja2)</a></li>
+                <li><a href="#vault">9. Ansible Vault (Secrets Management)</a></li>
+                <li><a href="#tower">10. Ansible Tower/AWX</a></li>
+                <li><a href="#best-practices">11. Production Best Practices</a></li>
+                <li><a href="#real-world">12. Real-World Implementation</a></li>
+            </ul>
+        </div>
+
+        <section id="fundamentals" class="section">
+            <h2>1. Ansible Fundamentals</h2>
+
+            <div class="concept-box success">
+                <div class="concept-title">💡 What is Ansible?</div>
+                <p><strong>Ansible</strong> is an open-source automation platform for:</p>
+                <ul>
+                    <li><strong>Configuration Management</strong> - Maintain consistent server configurations</li>
+                    <li><strong>Application Deployment</strong> - Deploy applications across multiple servers</li>
+                    <li><strong>Orchestration</strong> - Coordinate complex multi-tier deployments</li>
+                    <li><strong>Provisioning</strong> - Setup and configure infrastructure</li>
+                </ul>
+            </div>
+
+            <h3>🎯 Why Ansible for Your 100+ Servers?</h3>
+            
+            <div class="grid-2">
+                <div class="card">
+                    <h4>✅ Advantages</h4>
+                    <ul>
+                        <li><strong>Agentless</strong> - Uses SSH, no software to install on managed nodes</li>
+                        <li><strong>Simple</strong> - YAML syntax, human-readable</li>
+                        <li><strong>Idempotent</strong> - Safe to run multiple times</li>
+                        <li><strong>Powerful</strong> - Handles complex orchestration</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>🔑 Key Concepts</h4>
+                    <ul>
+                        <li><strong>Control Node</strong> - Where Ansible runs</li>
+                        <li><strong>Managed Nodes</strong> - Your 100+ servers</li>
+                        <li><strong>Inventory</strong> - List of managed servers</li>
+                        <li><strong>Playbooks</strong> - Automation scripts</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="concept-box">
+                <div class="concept-title">🧠 Core Philosophy</div>
+                <p><span class="highlight">Declarative, not Imperative</span> - You define the desired state, Ansible figures out how to achieve it.</p>
+                <pre><code><span class="comment"># You say: "nginx should be installed and running"</span>
+<span class="comment"># Ansible handles: install if missing, start if stopped, do nothing if already correct</span></code></pre>
+            </div>
+        </section>
+
+        <section id="architecture" class="section">
+            <h2>2. Architecture & Components</h2>
+
+            <div class="architecture-diagram">
+                <div class="flow-step">Control Node<br/>(Your Machine)</div>
+                <span class="arrow">→</span>
+                <div class="flow-step">SSH</div>
+                <span class="arrow">→</span>
+                <div class="flow-step">Managed Nodes<br/>(IONOS + AWS)</div>
+            </div>
+
+            <h3>📦 Core Components</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Component</th>
+                        <th>Purpose</th>
+                        <th>Your Use Case</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Inventory</strong></td>
+                        <td>List of servers to manage</td>
+                        <td>Your 100+ servers grouped by environment/cloud</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Playbooks</strong></td>
+                        <td>Automation recipes (YAML files)</td>
+                        <td>Deploy apps, update configs, security patches</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Modules</strong></td>
+                        <td>Pre-built task units</td>
+                        <td>apt, yum, copy, service, user, etc.</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Roles</strong></td>
+                        <td>Reusable playbook components</td>
+                        <td>nginx role, monitoring role, security role</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Variables</strong></td>
+                        <td>Dynamic values</td>
+                        <td>Different configs per environment</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Templates</strong></td>
+                        <td>Config file generation (Jinja2)</td>
+                        <td>nginx.conf, app configs</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Vault</strong></td>
+                        <td>Encrypted secrets storage</td>
+                        <td>API keys, passwords, certificates</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="concept-box warning">
+                <div class="concept-title">⚠️ Important: Control Node Requirements</div>
+                <ul>
+                    <li>Python 3.8+ installed</li>
+                    <li>SSH access to all managed nodes</li>
+                    <li>Cannot be a Windows machine (use WSL or Linux VM)</li>
+                    <li>Managed nodes need Python 2.7+ or 3.5+</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="installation" class="section">
+            <h2>3. Installation & Setup</h2>
+
+            <h3>🔧 Installing Ansible on Control Node</h3>
+
+            <div class="code-header">Ubuntu/Debian Installation</div>
+            <pre><code><span class="comment"># Update package manager</span>
+sudo apt update
+
+<span class="comment"># Install Ansible</span>
+sudo apt install ansible -y
+
+<span class="comment"># Verify installation</span>
+ansible --version
+
+<span class="comment"># Expected output:</span>
+<span class="comment"># ansible [core 2.15.x]</span>
+<span class="comment">#   python version = 3.x.x</span></code></pre>
+
+            <div class="code-header">RHEL/CentOS Installation</div>
+            <pre><code><span class="comment"># Enable EPEL repository</span>
+sudo yum install epel-release -y
+
+<span class="comment"># Install Ansible</span>
+sudo yum install ansible -y</code></pre>
+
+            <div class="code-header">Using pip (Recommended for Latest Version)</div>
+            <pre><code><span class="comment"># Install via pip</span>
+pip3 install ansible
+
+<span class="comment"># Or with specific version</span>
+pip3 install ansible==8.5.0</code></pre>
+
+            <h3>🔐 SSH Key Setup for 100+ Servers</h3>
+
+            <div class="concept-box">
+                <div class="concept-title">🎯 Production SSH Strategy</div>
+                <p>Create a dedicated Ansible SSH key for automation (not your personal key):</p>
+            </div>
+
+            <div class="code-header">Generate & Distribute SSH Keys</div>
+            <pre><code><span class="comment"># 1. Generate dedicated Ansible SSH key</span>
+ssh-keygen -t ed25519 -C "ansible-automation" -f ~/.ssh/ansible_key
+
+<span class="comment"># 2. Copy to all servers (example for single server)</span>
+ssh-copy-id -i ~/.ssh/ansible_key.pub user@server-ip
+
+<span class="comment"># 3. For bulk deployment, create a script:</span>
+cat > deploy_keys.sh &lt;&lt;'EOF'
+#!/bin/bash
+SERVERS=(
+  "user@ionos-server1.com"
+  "user@ionos-server2.com"
+  "ubuntu@aws-server1.amazonaws.com"
+)
+
+for server in "${SERVERS[@]}"; do
+  echo "Deploying key to $server..."
+  ssh-copy-id -i ~/.ssh/ansible_key.pub "$server"
+done
+EOF
+
+chmod +x deploy_keys.sh</code></pre>
+
+            <div class="code-header">Configure SSH for Ansible</div>
+            <pre><code><span class="comment"># Create/edit ~/.ssh/config</span>
+cat > ~/.ssh/config &lt;&lt;'EOF'
+Host ansible-*
+  IdentityFile ~/.ssh/ansible_key
+  StrictHostKeyChecking no
+  UserKnownHostsFile=/dev/null
+  
+Host ionos-*
+  IdentityFile ~/.ssh/ansible_key
+  User root
+  
+Host aws-*
+  IdentityFile ~/.ssh/ansible_key
+  User ubuntu
+EOF</code></pre>
+
+            <h3>📁 Directory Structure (Production Standard)</h3>
+
+            <pre><code>ansible-infrastructure/
+├── <span class="key">ansible.cfg</span>              <span class="comment"># Main configuration</span>
+├── <span class="key">inventory/</span>
+│   ├── production/
+│   │   ├── <span class="yaml">hosts.yml</span>        <span class="comment"># Production servers</span>
+│   │   └── <span class="yaml">group_vars/</span>
+│   └── staging/
+│       ├── <span class="yaml">hosts.yml</span>
+│       └── <span class="yaml">group_vars/</span>
+├── <span class="key">playbooks/</span>
+│   ├── <span class="yaml">site.yml</span>            <span class="comment"># Master playbook</span>
+│   ├── <span class="yaml">webservers.yml</span>
+│   └── <span class="yaml">databases.yml</span>
+├── <span class="key">roles/</span>
+│   ├── common/
+│   ├── nginx/
+│   ├── monitoring/
+│   └── security/
+├── <span class="key">group_vars/</span>
+│   ├── all.yml
+│   ├── webservers.yml
+│   └── databases.yml
+├── <span class="key">host_vars/</span>
+├── <span class="key">files/</span>                  <span class="comment"># Static files to copy</span>
+├── <span class="key">templates/</span>              <span class="comment"># Jinja2 templates</span>
+└── <span class="key">vault/</span>                  <span class="comment"># Encrypted secrets</span>
+    └── secrets.yml</code></pre>
+
+            <div class="code-header">Create Initial Structure</div>
+            <pre><code><span class="comment"># Create production directory structure</span>
+mkdir -p ansible-infrastructure/{inventory/{production,staging},playbooks,roles,group_vars,host_vars,files,templates,vault}
+
+cd ansible-infrastructure</code></pre>
+
+            <div class="code-header">ansible.cfg (Main Configuration)</div>
+            <pre><code><span class="yaml">[defaults]</span>
+<span class="key">inventory</span> = <span class="string">./inventory/production/hosts.yml</span>
+<span class="key">remote_user</span> = <span class="string">ansible</span>
+<span class="key">host_key_checking</span> = <span class="boolean">False</span>
+<span class="key">retry_files_enabled</span> = <span class="boolean">False</span>
+<span class="key">gathering</span> = <span class="string">smart</span>
+<span class="key">fact_caching</span> = <span class="string">jsonfile</span>
+<span class="key">fact_caching_connection</span> = <span class="string">/tmp/ansible_cache</span>
+<span class="key">fact_caching_timeout</span> = <span class="number">86400</span>
+<span class="key">stdout_callback</span> = <span class="string">yaml</span>
+<span class="key">callbacks_enabled</span> = <span class="string">profile_tasks</span>
+
+<span class="yaml">[privilege_escalation]</span>
+<span class="key">become</span> = <span class="boolean">True</span>
+<span class="key">become_method</span> = <span class="string">sudo</span>
+<span class="key">become_user</span> = <span class="string">root</span>
+
+<span class="yaml">[ssh_connection]</span>
+<span class="key">pipelining</span> = <span class="boolean">True</span>
+<span class="key">control_path</span> = <span class="string">/tmp/ansible-ssh-%%h-%%p-%%r</span></code></pre>
+        </section>
+
+        <section id="inventory" class="section">
+            <h2>4. Inventory Management (Multi-Cloud)</h2>
+
+            <div class="concept-box">
+                <div class="concept-title">🎯 Your Multi-Cloud Setup</div>
+                <p>With 100+ servers across IONOS and AWS, proper inventory organization is <span class="highlight">critical</span>.</p>
+            </div>
+
+            <h3>📋 Static Inventory (YAML Format)</h3>
+
+            <div class="code-header">inventory/production/hosts.yml</div>
+            <pre><code><span class="comment"># Production inventory for 100+ servers</span>
+<span class="yaml">all:</span>
+  <span class="key">children:</span>
+    
+    <span class="comment"># ========== IONOS Servers ==========</span>
+    <span class="yaml">ionos:</span>
+      <span class="key">children:</span>
+        <span class="yaml">ionos_web:</span>
+          <span class="key">hosts:</span>
+            <span class="yaml">ionos-web-01:</span>
+              <span class="key">ansible_host:</span> <span class="string">45.12.34.56</span>
+              <span class="key">ansible_user:</span> <span class="string">root</span>
+            <span class="yaml">ionos-web-02:</span>
+              <span class="key">ansible_host:</span> <span class="string">45.12.34.57</span>
+              <span class="key">ansible_user:</span> <span class="string">root</span>
+          <span class="key">vars:</span>
+            <span class="key">datacenter:</span> <span class="string">ionos-fra</span>
+            <span class="key">environment:</span> <span class="string">production</span>
+            
+        <span class="yaml">ionos_db:</span>
+          <span class="key">hosts:</span>
+            <span class="yaml">ionos-db-01:</span>
+              <span class="key">ansible_host:</span> <span class="string">45.12.34.58</span>
+              <span class="key">db_role:</span> <span class="string">primary</span>
+            <span class="yaml">ionos-db-02:</span>
+              <span class="key">ansible_host:</span> <span class="string">45.12.34.59</span>
+              <span class="key">db_role:</span> <span class="string">replica</span>
+    
+    <span class="comment"># ========== AWS Servers ==========</span>
+    <span class="yaml">aws:</span>
+      <span class="key">children:</span>
+        <span class="yaml">aws_web:</span>
+          <span class="key">hosts:</span>
+            <span class="yaml">aws-web-01:</span>
+              <span class="key">ansible_host:</span> <span class="string">ec2-3-45-67-89.compute.amazonaws.com</span>
+              <span class="key">ansible_user:</span> <span class="string">ubuntu</span>
+            <span class="yaml">aws-web-02:</span>
+              <span class="key">ansible_host:</span> <span class="string">ec2-3-45-67-90.compute.amazonaws.com</span>
+              <span class="key">ansible_user:</span> <span class="string">ubuntu</span>
+          <span class="key">vars:</span>
+            <span class="key">region:</span> <span class="string">eu-central-1</span>
+            <span class="key">environment:</span> <span class="string">production</span>
+            
+        <span class="yaml">aws_db:</span>
+          <span class="key">hosts:</span>
+            <span class="yaml">aws-db-01:</span>
+              <span class="key">ansible_host:</span> <span class="string">10.0.1.50</span>
+              <span class="key">ansible_user:</span> <span class="string">ubuntu</span>
+    
+    <span class="comment"># ========== Logical Groups ==========</span>
+    <span class="yaml">webservers:</span>
+      <span class="key">children:</span>
+        - ionos_web
+        - aws_web
+      <span class="key">vars:</span>
+        <span class="key">http_port:</span> <span class="number">80</span>
+        <span class="key">https_port:</span> <span class="number">443</span>
+    
+    <span class="yaml">databases:</span>
+      <span class="key">children:</span>
+        - ionos_db
+        - aws_db
+      <span class="key">vars:</span>
+        <span class="key">db_port:</span> <span class="number">5432</span>
+        <span class="key">max_connections:</span> <span class="number">200</span></code></pre>
+
+            <h3>🔄 Dynamic Inventory (AWS EC2)</h3>
+
+            <div class="concept-box success">
+                <div class="concept-title">💡 Why Dynamic Inventory?</div>
+                <p>For AWS servers that scale up/down, dynamic inventory automatically discovers instances using tags.</p>
+            </div>
+
+            <div class="code-header">Install AWS Plugin</div>
+            <pre><code><span class="comment"># Install AWS collection</span>
+ansible-galaxy collection install amazon.aws</code></pre>
+
+            <div class="code-header">inventory/production/aws_ec2.yml</div>
+            <pre><code><span class="yaml">plugin:</span> <span class="string">amazon.aws.aws_ec2</span>
+
+<span class="yaml">regions:</span>
+  - eu-central-1
+  - us-east-1
+
+<span class="yaml">filters:</span>
+  <span class="key">instance-state-name:</span> <span class="string">running</span>
+  <span class="key">tag:Managed:</span> <span class="string">ansible</span>
+
+<span class="yaml">keyed_groups:</span>
+  <span class="comment"># Group by environment tag</span>
+  - <span class="key">key:</span> <span class="string">tags.Environment</span>
+    <span class="key">prefix:</span> <span class="string">env</span>
+  
+  <span class="comment"># Group by role tag</span>
+  - <span class="key">key:</span> <span class="string">tags.Role</span>
+    <span class="key">prefix:</span> <span class="string">role</span>
+  
+  <span class="comment"># Group by region</span>
+  - <span class="key">key:</span> <span class="string">placement.region</span>
+    <span class="key">prefix:</span> <span class="string">aws</span>
+
+<span class="yaml">compose:</span>
+  <span class="key">ansible_host:</span> <span class="string">public_ip_address</span>
+  <span class="key">ansible_user:</span> <span class="string">"'ubuntu'"</span></code></pre>
+
+            <div class="code-header">Test Inventory</div>
+            <pre><code><span class="comment"># List all hosts</span>
+ansible-inventory --list
+
+<span class="comment"># List specific group</span>
+ansible-inventory --graph webservers
+
+<span class="comment"># Ping all servers</span>
+ansible all -m ping
+
+<span class="comment"># Ping specific cloud provider</span>
+ansible ionos -m ping
+ansible aws -m ping</code></pre>
+
+            <div class="concept-box warning">
+                <div class="concept-title">🎯 Pro Tip: Inventory Patterns</div>
+                <pre><code>ansible webservers -m ping          <span class="comment"># All webservers</span>
+ansible "ionos_*" -m ping           <span class="comment"># All IONOS servers</span>
+ansible "aws-web-*" -m ping         <span class="comment"># All AWS web servers</span>
+ansible all:!databases -m ping      <span class="comment"># Everything except databases</span>
+ansible webservers:&aws -m ping     <span class="comment"># Webservers in AWS only</span></code></pre>
+            </div>
+        </section>
+
+        <section id="playbooks" class="section">
+            <h2>5. Playbooks & Tasks</h2>
+
+            <div class="concept-box">
+                <div class="concept-title">📖 What is a Playbook?</div>
+                <p>A playbook is a YAML file containing a series of <strong>plays</strong>. Each play targets specific hosts and defines <strong>tasks</strong> to execute.</p>
+            </div>
+
+            <h3>🎬 Your First Playbook</h3>
+
+            <div class="code-header">playbooks/update-servers.yml</div>
+            <pre><code><span class="yaml">---</span>
+<span class="comment"># Playbook to update all servers</span>
+- <span class="key">name:</span> <span class="string">Update all Linux servers</span>
+  <span class="key">hosts:</span> <span class="string">all</span>
+  <span class="key">become:</span> <span class="boolean">yes</span>
+  
+  <span class="key">tasks:</span>
+    - <span class="key">name:</span> <span class="string">Update apt cache (Debian/Ubuntu)</span>
+      <span class="yaml">apt:</span>
+        <span class="key">update_cache:</span> <span class="boolean">yes</span>
+        <span class="key">cache_valid_time:</span> <span class="number">3600</span>
+      <span class="key">when:</span> <span class="string">ansible_os_family == "Debian"</span>
+    
+    - <span class="key">name:</span> <span class="string">Update yum cache (RHEL/CentOS)</span>
+      <span class="yaml">yum:</span>
+        <span class="key">update_cache:</span> <span class="boolean">yes</span>
+      <span class="key">when:</span> <span class="string">ansible_os_family == "RedHat"</span>
+    
+    - <span class="key">name:</span> <span class="string">Upgrade all packages</span>
+      <span class="yaml">apt:</span>
+        <span class="key">upgrade:</span> <span class="string">dist</span>
+      <span class="key">when:</span> <span class="string">ansible_os_family == "Debian"</span></code></pre>
+
+            <div class="code-header">Run the Playbook</div>
+            <pre><code><span class="comment"># Run on all servers</span>
+ansible-playbook playbooks/update-servers.yml
+
+<span class="comment"># Run on specific group</span>
+ansible-playbook playbooks/update-servers.yml --limit webservers
+
+<span class="comment"># Dry run (check mode)</span>
+ansible-playbook playbooks/update-servers.yml --check
+
+<span class="comment"># Show differences</span>
+ansible-playbook playbooks/update-servers.yml --check --diff</code></pre>
+
+            <h3>🚀 Production Webserver Playbook</h3>
+
+            <div class="code-header">playbooks/webservers.yml</div>
+            <pre><code><span class="yaml">---</span>
+- <span class="key">name:</span> <span class="string">Configure webservers with Nginx</span>
+  <span class="key">hosts:</span> <span class="string">webservers</span>
+  <span class="key">become:</span> <span class="boolean">yes</span>
+  
+  <span class="key">vars:</span>
+    <span class="key">nginx_port:</span> <span class="number">80</span>
+    <span class="key">app_user:</span> <span class="string">www-data</span>
+    <span class="key">document_root:</span> <span class="string">/var/www/html</span>
+  
+  <span class="key">tasks:</span>
+    - <span class="key">name:</span> <span class="string">Install Nginx</span>
+      <span class="yaml">apt:</span>
+        <span class="key">name:</span> <span class="string">nginx</span>
+        <span class="key">state:</span> <span class="string">present</span>
+        <span class="key">update_cache:</span> <span class="boolean">yes</span>
+    
+    - <span class="key">name:</span> <span class="string">Create document root</span>
+      <span class="yaml">file:</span>
+        <span class="key">path:</span> <span class="string">"{{ document_root }}"</span>
+        <span class="key">state:</span> <span class="string">directory</span>
+        <span class="key">owner:</span> <span class="string">"{{ app_user }}"</span>
+        <span class="key">mode:</span> <span class="string">'0755'</span>
+    
+    - <span class="key">name:</span> <span class="string">Copy Nginx configuration</span>
+      <span class="yaml">template:</span>
+        <span class="key">src:</span> <span class="string">templates/nginx.conf.j2</span>
+        <span class="key">dest:</span> <span class="string">/etc/nginx/nginx.conf</span>
+        <span class="key">validate:</span> <span class="string">'nginx -t -c %s'</span>
+      <span class="key">notify:</span> <span class="string">Restart Nginx</span>
+    
+    - <span class="key">name:</span> <span class="string">Ensure Nginx is running</span>
+      <span class="yaml">service:</span>
+        <span class="key">name:</span> <span class="string">nginx</span>
+        <span class="key">state:</span> <span class="string">started</span>
+        <span class="key">enabled:</span> <span class="boolean">yes</span>
+    
+    - <span class="key">name:</span> <span class="string">Open firewall for HTTP/HTTPS</span>
+      <span class="yaml">ufw:</span>
+        <span class="key">rule:</span> <span class="string">allow</span>
+        <span class="key">port:</span> <span class="string">"{{ item }}"</span>
+        <span class="key">proto:</span> <span class="string">tcp</span>
+      <span class="key">loop:</span>
+        - <span class="number">80</span>
+        - <span class="number">443</span>
+  
+  <span class="key">handlers:</span>
+    - <span class="key">name:</span> <span class="string">Restart Nginx</span>
+      <span class="yaml">service:</span>
+        <span class="key">name:</span> <span class="string">nginx</span>
+        <span class="key">state:</span> <span class="string">restarted</span></code></pre>
+
+            <h3>🔄 Advanced Playbook Concepts</h3>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h4>📌 Handlers</h4>
+                    <p>Tasks that run only when notified</p>
+                    <div class="badge badge-info">Run at end</div>
+                    <div class="badge badge-success">Run once</div>
+                </div>
+                <div class="card">
+                    <h4>🔁 Loops</h4>
+                    <p>Repeat tasks with different values</p>
+                    <div class="badge badge-warning">loop</div>
+                    <div class="badge badge-warning">with_items</div>
+                </div>
+            </div>
+
+            <div class="code-header">Loops & Conditionals</div>
+            <pre><code><span class="yaml">tasks:</span>
+  <span class="comment"># Simple loop</span>
+  - <span class="key">name:</span> <span class="string">Install multiple packages</span>
+    <span class="yaml">apt:</span>
+      <span class="key">name:</span> <span class="string">"{{ item }}"</span>
+      <span class="key">state:</span> <span class="string">present</span>
+    <span class="key">loop:</span>
+      - vim
+      - git
+      - htop
+      - curl
+  
+  <span class="comment"># Loop with dict</span>
+  - <span class="key">name:</span> <span class="string">Create users</span>
+    <span class="yaml">user:</span>
+      <span class="key">name:</span> <span class="string">"{{ item.name }}"</span>
+      <span class="key">state:</span> <span class="string">present</span>
+      <span class="key">groups:</span> <span class="string">"{{ item.groups }}"</span>
+    <span class="key">loop:</span>
+      - <span class="key">name:</span> <span class="string">deploy</span>
+        <span class="key">groups:</span> <span class="string">sudo</span>
+      - <span class="key">name:</span> <span class="string">appuser</span>
+        <span class="key">groups:</span> <span class="string">www-data</span>
+  
+  <span class="comment"># Conditional execution</span>
+  - <span class="key">name:</span> <span class="string">Install Docker on Ubuntu</span>
+    <span class="yaml">apt:</span>
+      <span class="key">name:</span> <span class="string">docker.io</span>
+      <span class="key">state:</span> <span class="string">present</span>
+    <span class="key">when:</span>
+      - ansible_distribution == <span class="string">"Ubuntu"</span>
+      - ansible_distribution_version >= <span class="string">"20.04"</span></code></pre>
+
+            <div class="concept-box warning">
+                <div class="concept-title">⚡ Performance Tips for 100+ Servers</div>
+                <ul>
+                    <li><strong>Use --forks</strong>: <code>ansible-playbook -f 50 playbook.yml</code> (run on 50 servers simultaneously)</li>
+                    <li><strong>Limit scope</strong>: Test on 1-2 servers first with <code>--limit</code></li>
+                    <li><strong>Use async</strong>: For long-running tasks</li>
+                    <li><strong>Enable pipelining</strong>: Already in ansible.cfg (reduces SSH connections)</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="roles" class="section">
+            <h2>6. Roles & Organization</h2>
+
+            <div class="concept-box success">
+                <div class="concept-title">🎯 Why Roles?</div>
+                <p>Roles package related tasks, variables, files, and templates into <span class="highlight">reusable components</span>. Essential for managing 100+ servers efficiently!</p>
+            </div>
+
+            <h3>📁 Role Structure</h3>
+
+            <pre><code>roles/nginx/
+├── <span class="key">tasks/</span>
+│   └── main.yml        <span class="comment"># Main task list</span>
+├── <span class="key">handlers/</span>
+│   └── main.yml        <span class="comment"># Handlers (restart nginx, etc.)</span>
+├── <span class="key">templates/</span>
+│   └── nginx.conf.j2   <span class="comment"># Jinja2 templates</span>
+├── <span class="key">files/</span>
+│   └── index.html      <span class="comment"># Static files to copy</span>
+├── <span class="key">vars/</span>
+│   └── main.yml        <span class="comment"># Role variables</span>
+├── <span class="key">defaults/</span>
+│   └── main.yml        <span class="comment"># Default variables (lowest priority)</span>
+├── <span class="key">meta/</span>
+│   └── main.yml        <span class="comment"># Role dependencies</span>
+└── <span class="key">README.md</span>          <span class="comment"># Documentation</span></code></pre>
+
+            <h3>🛠️ Creating a Production Role</h3>
+
+            <div class="code-header">Create Role Structure</div>
+            <pre><code><span class="comment"># Use ansible-galaxy to create role skeleton</span>
+cd roles
+ansible-galaxy init nginx
+
+<span class="comment"># Or manually</span>
+mkdir -p nginx/{tasks,handlers,templates,files,vars,defaults,meta}</code></pre>
+
+            <div class="code-header">roles/nginx/defaults/main.yml</div>
+            <pre><code><span class="yaml">---</span>
+<span class="comment"># Default variables (can be overridden)</span>
+<span class="key">nginx_port:</span> <span class="number">80</span>
+<span class="key">nginx_user:</span> <span class="string">www-data</span>
+<span class="key">nginx_worker_processes:</span> <span class="string">auto</span>
+<span class="key">nginx_worker_connections:</span> <span class="number">1024</span>
+<span class="key">nginx_keepalive_timeout:</span> <span class="number">65</span>
+<span class="key">nginx_client_max_body_size:</span> <span class="string">20M</span></code></pre>
+
+            <div class="code-header">roles/nginx/tasks/main.yml</div>
+            <pre><code><span class="yaml">---</span>
+- <span class="key">name:</span> <span class="string">Install Nginx</span>
+  <span class="yaml">apt:</span>
+    <span class="key">name:</span> <span class="string">nginx</span>
+    <span class="key">state:</span> <span class="string">present</span>
+    <span class="key">update_cache:</span> <span class="boolean">yes</span>
+
+- <span class="key">name:</span> <span class="string">Deploy Nginx configuration</span>
+  <span class="yaml">template:</span>
+    <span class="key">src:</span> <span class="string">nginx.conf.j2</span>
+    <span class="key">dest:</span> <span class="string">/etc/nginx/nginx.conf</span>
+    <span class="key">validate:</span> <span class="string">'nginx -t -c %s'</span>
+  <span class="key">notify:</span> <span class="string">Reload Nginx</span>
+
+- <span class="key">name:</span> <span class="string">Ensure Nginx is running</span>
+  <span class="yaml">service:</span>
+    <span class="key">name:</span> <span class="string">nginx</span>
+    <span class="key">state:</span> <span class="string">started</span>
+    <span class="key">enabled:</span> <span class="boolean">yes</span>
+
+- <span class="key">name:</span> <span class="string">Configure firewall</span>
+  <span class="yaml">ufw:</span>
+    <span class="key">rule:</span> <span class="string">allow</span>
+    <span class="key">port:</span> <span class="string">"{{ nginx_port }}"</span>
+    <span class="key">proto:</span> <span class="string">tcp</span></code></pre>
+
+            <div class="code-header">roles/nginx/handlers/main.yml</div>
+            <pre><code><span class="yaml">---</span>
+- <span class="key">name:</span> <span class="string">Reload Nginx</span>
+  <span class="yaml">service:</span>
+    <span class="key">name:</span> <span class="string">nginx</span>
+    <span class="key">state:</span> <span class="string">reloaded</span>
+
+- <span class="key">name:</span> <span class="string">Restart Nginx</span>
+  <span class="yaml">service:</span>
+    <span class="key">name:</span> <span class="string">nginx</span>
+    <span class="key">state:</span> <span class="string">restarted</span></code></pre>
+
+            <h3>📋 Using Roles in Playbooks</h3>
+
+            <div class="code-header">playbooks/site.yml (Master Playbook)</div>
+            <pre><code><span class="yaml">---</span>
+<span class="comment"># Master playbook for entire infrastructure</span>
+- <span class="key">name:</span> <span class="string">Configure all webservers</span>
+  <span class="key">hosts:</span> <span class="string">webservers</span>
+  <span class="key">become:</span> <span class="boolean">yes</span>
+  <span class="key">roles:</span>
+    - common           <span class="comment"># Basic setup (users, security, etc.)</span>
+    - security         <span class="comment"># Firewall, fail2ban, etc.</span>
+    - nginx            <span class="comment"># Web server</span>
+    - monitoring       <span class="comment"># Prometheus node exporter</span>
+
+- <span class="key">name:</span> <span class="string">Configure database servers</span>
+  <span class="key">hosts:</span> <span class="string">databases</span>
+  <span class="key">become:</span> <span class="boolean">yes</span>
+  <span class="key">roles:</span>
+    - common
+    - security
+    - postgresql
+    - backup</code></pre>
+
+            <h3>🔗 Role Dependencies</h3>
+
+            <div class="code-header">roles/nginx/meta/main.yml</div>
+            <pre><code><span class="yaml">---</span>
+<span class="key">dependencies:</span>
+  - <span class="key">role:</span> <span class="string">common</span>
+  - <span class="key">role:</span> <span class="string">security</span>
+    <span class="key">vars:</span>
+      <span class="key">firewall_allowed_ports:</span>
+        - <span class="number">80</span>
+        - <span class="number">443</span></code></pre>
+
+            <h3>🌍 Community Roles from Ansible Galaxy</h3>
+
+            <div class="code-header">Install Community Roles</div>
+            <pre><code><span class="comment"># Search for roles</span>
+ansible-galaxy search postgresql
+
+<span class="comment"># Install a role</span>
+ansible-galaxy install geerlingguy.postgresql
+
+<span class="comment"># Install multiple roles from requirements file</span>
+cat > requirements.yml &lt;&lt;'EOF'
+---
+roles:
+  - name: geerlingguy.nginx
+    version: 3.1.4
+  - name: geerlingguy.postgresql
+  - name: geerlingguy.docker
+EOF
+
+ansible-galaxy install -r requirements.yml</code></pre>
+
+            <div class="concept-box">
+                <div class="concept-title">🎯 Production Role Strategy for 100+ Servers</div>
+                <p>Organize roles by function:</p>
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <strong>common</strong> - Base setup for ALL servers (timezone, ntp, basic packages)
+                    </div>
+                    <div class="timeline-item">
+                        <strong>security</strong> - Hardening, firewall, fail2ban
+                    </div>
+                    <div class="timeline-item">
+                        <strong>monitoring</strong> - Prometheus exporters, logging
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Application-specific</strong> - nginx, postgresql, redis, etc.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="variables" class="section">
+            <h2>7. Variables & Facts</h2>
+
+            <div class="concept-box">
+                <div class="concept-title">🎯 Variable Precedence (Lowest to Highest)</div>
+                <div class="timeline">
+                    <div class="timeline-item">role defaults</div>
+                    <div class="timeline-item">inventory file/script group vars</div>
+                    <div class="timeline-item">inventory group_vars/all</div>
+                    <div class="timeline-item">inventory group_vars/*</div>
+                    <div class="timeline-item">inventory file/script host vars</div>
+                    <div class="timeline-item">inventory host_vars/*</div>
+                    <div class="timeline-item">playbook group_vars/*</div>
+                    <div class="timeline-item">playbook host_vars/*</div>
+                    <div class="timeline-item">host facts</div>
+                    <div class="timeline-item">play vars</div>
+                    <div class="timeline-item">role vars</div>
+                    <div class="timeline-item">task vars</div>
+                    <div class="timeline-item">extra vars (command line: -e)</div>
+                </div>
+            </div>
+
+            <h3>📝 Group Variables</h3>
+
+            <div class="code-header">group_vars/all.yml (All Hosts)</div>
+            <pre><code><span class="yaml">---</span>
+<span class="comment"># Variables for ALL servers</span>
+<span class="key">ntp_servers:</span>
+  - <span class="string">0.pool.ntp.org</span>
+  - <span class="string">1.pool.ntp.org</span>
+
+<span class="key">timezone:</span> <span class="string">Europe/Berlin</span>
+
+<span class="key">admin_email:</span> <span class="string">admin@yourcompany.com</span>
+
+<span class="key">common_packages:</span>
+  - vim
+  - git
+  - htop
+  - curl
+  - wget</code></pre>
+
+            <div class="code-header">group_vars/webservers.yml</div>
+            <pre><code><span class="yaml">---</span>
+<span class="comment"># Variables specific to webservers</span>
+<span class="key">nginx_worker_processes:</span> <span class="number">4</span>
+<span class="key">nginx_worker_connections:</span> <span class="number">2048</span>
+<span class="key">nginx_keepalive_timeout:</span> <span class="number">65</span>
+
+<span class="key">ssl_certificate_path:</span> <span class="string">/etc/ssl/certs/yourapp.crt</span>
+<span class="key">ssl_certificate_key_path:</span> <span class="string">/etc/ssl/private/yourapp.key</span>
+
+<span class="key">app_domain:</span> <span class="string">app.yourcompany.com</span></code></pre>
+
+            <div class="code-header">group_vars/ionos.yml</div>
+            <pre><code><span class="yaml">---</span>
+<span class="comment"># IONOS-specific variables</span>
+<span class="key">datacenter:</span> <span class="string">ionos-frankfurt</span>
+<span class="key">backup_location:</span> <span class="string">/backup/ionos</span>
+<span class="key">monitoring_endpoint:</span> <span class="string">https://monitor.ionos.internal</span></code></pre>
+
+            <div class="code-header">group_vars/aws.yml</div>
+            <pre><code><span class="yaml">---</span>
+<span class="comment"># AWS-specific variables</span>
+<span class="key">region:</span> <span class="string">eu-central-1</span>
+<span class="key">aws_backup_bucket:</span> <span class="string">s3://company-backups</span>
+<span class="key">cloudwatch_enabled:</span> <span class="boolean">true</span></code></pre>
+
+            <h3>🏷️ Host Variables</h3>
+
+            <div class="code-header">host_vars/ionos-db-01.yml</div>
+            <pre><code><span class="yaml">---</span>
+<span class="key">postgresql_max_connections:</span> <span class="number">500</span>
+<span class="key">postgresql_shared_buffers:</span> <span class="string">4GB</span>
+<span class="key">db_role:</span> <span class="string">primary</span>
+<span class="key">replication_enabled:</span> <span class="boolean">true</span></code></pre>
+
+            <h3>🔍 Ansible Facts (Auto-discovered)</h3>
+
+            <div class="code-header">Discover Facts</div>
+            <pre><code><span class="comment"># Gather facts from a server</span>
+ansible ionos-web-01 -m setup
+
+<span class="comment"># Useful facts:</span>
+<span class="comment"># ansible_hostname         - Server hostname</span>
+<span class="comment"># ansible_distribution     - Ubuntu, CentOS, etc.</span>
+<span class="comment"># ansible_os_family        - Debian, RedHat</span>
+<span class="comment"># ansible_processor_cores  - CPU cores</span>
+<span class="comment"># ansible_memtotal_mb      - Total RAM</span>
+<span class="comment"># ansible_default_ipv4     - IP address info</span></code></pre>
+
+            <div class="code-header">Using Facts in Playbooks</div>
+            <pre><code><span class="yaml">tasks:</span>
+  - <span class="key">name:</span> <span class="string">Configure based on RAM</span>
+    <span class="yaml">template:</span>
+      <span class="key">src:</span> <span class="string">app.conf.j2</span>
+      <span class="key">dest:</span> <span class="string">/etc/app/app.conf</span>
+    <span class="key">vars:</span>
+      <span class="key">max_memory:</span> <span class="string">"{{ (ansible_memtotal_mb * 0.7) | int }}"</span>
+  
+  - <span class="key">name:</span> <span class="string">Install package based on OS</span>
+    <span class="yaml">package:</span>
+      <span class="key">name:</span> <span class="string">"{{ 'httpd' if ansible_os_family == 'RedHat' else 'apache2' }}"</span>
+      <span class="key">state:</span> <span class="string">present</span></code></pre>
+
+            <h3>🎨 Registered Variables</h3>
+
+            <div class="code-header">Capture Task Output</div>
+            <pre><code><span class="yaml">tasks:</span>
+  - <span class="key">name:</span> <span class="string">Check if application is running</span>
+    <span class="yaml">shell:</span> <span class="string">ps aux | grep myapp | grep -v grep</span>
+    <span class="key">register:</span> <span class="string">app_status</span>
+    <span class="key">ignore_errors:</span> <span class="boolean">yes</span>
+  
+  - <span class="key">name:</span> <span class="string">Start application if not running</span>
+    <span class="yaml">service:</span>
+      <span class="key">name:</span> <span class="string">myapp</span>
+      <span class="key">state:</span> <span class="string">started</span>
+    <span class="key">when:</span> <span class="string">app_status.rc != 0</span>
+  
+  - <span class="key">name:</span> <span class="string">Debug output</span>
+    <span class="yaml">debug:</span>
+      <span class="key">var:</span> <span class="string">app_status.stdout_lines</span></code></pre>
+
+            <div class="concept-box warning">
+                <div class="concept-title">⚡ Pro Tip: Environment-Specific Variables</div>
+                <p>For 100+ servers across multiple environments:</p>
+                <pre><code>group_vars/
+├── production/
+│   ├── all.yml
+│   ├── webservers.yml
+│   └── databases.yml
+├── staging/
+│   ├── all.yml
+│   └── webservers.yml
+└── development/
+    └── all.yml</code></pre>
+            </div>
+        </section>
+
+        <section id="templates" class="section">
+            <h2>8. Templates (Jinja2)</h2>
+
+            <div class="concept-box">
+                <div class="concept-title">🎨 What are Templates?</div>
+                <p>Templates use <span class="highlight">Jinja2</span> to generate configuration files dynamically based on variables and facts.</p>
+            </div>
+
+            <h3>📄 Nginx Configuration Template</h3>
+
+            <div class="code-header">templates/nginx.conf.j2</div>
+            <pre><code><span class="comment"># Nginx configuration template</span>
+user {{ nginx_user }};
+worker_processes {{ nginx_worker_processes }};
+pid /run/nginx.pid;
+
+events {
+    worker_connections {{ nginx_worker_connections }};
+}
+
+http {
+    sendfile on;
+    tcp_nopush on;
+    keepalive_timeout {{ nginx_keepalive_timeout }};
+    types_hash_max_size 2048;
+    client_max_body_size {{ nginx_client_max_body_size }};
+
+    include /etc/nginx/mime.types;
+    default_type application/octet-stream;
+
+    <span class="comment"># Logging</span>
+    access_log /var/log/nginx/access.log;
+    error_log /var/log/nginx/error.log;
+
+    <span class="comment"># Gzip compression</span>
+    gzip on;
+    gzip_vary on;
+    gzip_types text/plain text/css application/json application/javascript;
+
+    include /etc/nginx/conf.d/*.conf;
+    include /etc/nginx/sites-enabled/*;
+}</code></pre>
+
+            <h3>🌐 Virtual Host Template</h3>
+
+            <div class="code-header">templates/vhost.conf.j2</div>
+            <pre><code>server {
+    listen {{ nginx_port }};
+    server_name {{ app_domain }};
+    
+    root {{ document_root }};
+    index index.html index.htm;
+
+    <span class="comment"># SSL Configuration (if enabled)</span>
+    {% if ssl_enabled | default(false) %}
+    listen 443 ssl http2;
+    ssl_certificate {{ ssl_certificate_path }};
+    ssl_certificate_key {{ ssl_certificate_key_path }};
+    ssl_protocols TLSv1.2 TLSv1.3;
+    {% endif %}
+
+    <span class="comment"># Conditional location based on environment</span>
+    {% if environment == 'production' %}
+    location / {
+        try_files $uri $uri/ =404;
+    }
+    {% else %}
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+    {% endif %}
+
+    <span class="comment"># PHP processing (if PHP enabled)</span>
+    {% if php_enabled | default(false) %}
+    location ~ \.php$ {
+        fastcgi_pass unix:/var/run/php/php{{ php_version }}-fpm.sock;
+        fastcgi_index index.php;
+        include fastcgi_params;
+    }
+    {% endif %}
+
+    <span class="comment"># Custom headers</span>
+    {% for header in custom_headers | default([]) %}
+    add_header {{ header.name }} "{{ header.value }}";
+    {% endfor %}
+}</code></pre>
+
+            <h3>🔧 Application Config Template</h3>
+
+            <div class="code-header">templates/app-config.yml.j2</div>
+            <pre><code><span class="comment"># Application configuration</span>
+app:
+  name: {{ app_name }}
+  environment: {{ environment }}
+  debug: {{ 'true' if environment != 'production' else 'false' }}
+
+database:
+  host: {{ db_host }}
+  port: {{ db_port }}
+  name: {{ db_name }}
+  user: {{ db_user }}
+  
+  <span class="comment"># Connection pool based on server RAM</span>
+  max_connections: {{ (ansible_memtotal_mb / 100) | int }}
+
+cache:
+  driver: redis
+  host: {{ redis_host | default('localhost') }}
+  
+logging:
+  level: {{ 'DEBUG' if environment == 'development' else 'INFO' }}
+  file: /var/log/{{ app_name }}/app.log
+
+<span class="comment"># Cloud-specific settings</span>
+{% if 'aws' in group_names %}
+cloud:
+  provider: aws
+  region: {{ region }}
+  s3_bucket: {{ aws_backup_bucket }}
+{% elif 'ionos' in group_names %}
+cloud:
+  provider: ionos
+  datacenter: {{ datacenter }}
+{% endif %}</code></pre>
+
+            <h3>🎯 Jinja2 Features</h3>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h4>Variables</h4>
+                    <pre><code>{{ variable_name }}
+{{ dict.key }}
+{{ list[0] }}</code></pre>
+                </div>
+                <div class="card">
+                    <h4>Conditionals</h4>
+                    <pre><code>{% if condition %}
+...
+{% elif other %}
+...
+{% endif %}</code></pre>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h4>Loops</h4>
+                    <pre><code>{% for item in list %}
+{{ item }}
+{% endfor %}</code></pre>
+                </div>
+                <div class="card">
+                    <h4>Filters</h4>
+                    <pre><code>{{ value | upper }}
+{{ number | int }}
+{{ list | join(', ') }}</code></pre>
+                </div>
+            </div>
+
+            <h3>🚀 Using Templates in Playbooks</h3>
+
+            <div class="code-header">Deploy Template</div>
+            <pre><code><span class="yaml">tasks:</span>
+  - <span class="key">name:</span> <span class="string">Deploy application config</span>
+    <span class="yaml">template:</span>
+      <span class="key">src:</span> <span class="string">templates/app-config.yml.j2</span>
+      <span class="key">dest:</span> <span class="string">/etc/myapp/config.yml</span>
+      <span class="key">owner:</span> <span class="string">appuser</span>
+      <span class="key">group:</span> <span class="string">appuser</span>
+      <span class="key">mode:</span> <span class="string">'0640'</span>
+      <span class="key">validate:</span> <span class="string">'python3 -c "import yaml; yaml.safe_load(open(\"%s\"))"'</span>
+    <span class="key">notify:</span> <span class="string">Restart Application</span></code></pre>
+        </section>
+
+        <section id="vault" class="section">
+            <h2>9. Ansible Vault (Secrets Management)</h2>
+
+            <div class="concept-box danger">
+                <div class="concept-title">🔐 Critical: Never Commit Secrets to Git!</div>
+                <p>Ansible Vault encrypts sensitive data like passwords, API keys, and certificates.</p>
+            </div>
+
+            <h3>🔑 Creating Encrypted Files</h3>
+
+            <div class="code-header">Create Encrypted Vault File</div>
+            <pre><code><span class="comment"># Create new encrypted file</span>
+ansible-vault create vault/secrets.yml
+
+<span class="comment"># Enter vault password when prompted</span>
+<span class="comment"># Then edit the file:</span></code></pre>
+
+            <div class="code-header">vault/secrets.yml (Encrypted Content)</div>
+            <pre><code><span class="yaml">---</span>
+<span class="comment"># Database credentials</span>
+<span class="key">db_password:</span> <span class="string">SuperSecret123!</span>
+<span class="key">db_root_password:</span> <span class="string">RootPass456!</span>
+
+<span class="comment"># API Keys</span>
+<span class="key">aws_access_key:</span> <span class="string">AKIAIOSFODNN7EXAMPLE</span>
+<span class="key">aws_secret_key:</span> <span class="string">wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY</span>
+
+<span class="comment"># SSL private key password</span>
+<span class="key">ssl_key_password:</span> <span class="string">SSL_Pass_789</span>
+
+<span class="comment"># Application secrets</span>
+<span class="key">app_secret_key:</span> <span class="string">random-secret-key-here</span>
+<span class="key">jwt_secret:</span> <span class="string">jwt-signing-secret</span></code></pre>
+
+            <h3>🛠️ Vault Operations</h3>
+
+            <div class="code-header">Common Vault Commands</div>
+            <pre><code><span class="comment"># Edit encrypted file</span>
+ansible-vault edit vault/secrets.yml
+
+<span class="comment"># View encrypted file</span>
+ansible-vault view vault/secrets.yml
+
+<span class="comment"># Encrypt existing file</span>
+ansible-vault encrypt group_vars/production/vault.yml
+
+<span class="comment"># Decrypt file (NOT recommended for production)</span>
+ansible-vault decrypt vault/secrets.yml
+
+<span class="comment"># Change vault password</span>
+ansible-vault rekey vault/secrets.yml
+
+<span class="comment"># Encrypt string (inline)</span>
+ansible-vault encrypt_string 'MyPassword123' --name 'db_password'</code></pre>
+
+            <h3>📋 Using Vault in Playbooks</h3>
+
+            <div class="code-header">group_vars/all/vault.yml</div>
+            <pre><code><span class="yaml">---</span>
+<span class="comment"># Encrypted vault variables</span>
+<span class="key">vault_db_password:</span> <span class="string">encrypted_password_here</span>
+<span class="key">vault_api_key:</span> <span class="string">encrypted_api_key_here</span></code></pre>
+
+            <div class="code-header">group_vars/all/vars.yml (Unencrypted)</div>
+            <pre><code><span class="yaml">---</span>
+<span class="comment"># Reference vault variables</span>
+<span class="key">db_password:</span> <span class="string">"{{ vault_db_password }}"</span>
+<span class="key">api_key:</span> <span class="string">"{{ vault_api_key }}"</span>
+<span class="key">db_host:</span> <span class="string">localhost</span>
+<span class="key">db_port:</span> <span class="number">5432</span></code></pre>
+
+            <h3>🚀 Running Playbooks with Vault</h3>
+
+            <div class="code-header">Execute with Vault</div>
+            <pre><code><span class="comment"># Prompt for vault password</span>
+ansible-playbook playbooks/deploy.yml --ask-vault-pass
+
+<span class="comment"># Use password file</span>
+ansible-playbook playbooks/deploy.yml --vault-password-file ~/.vault_pass
+
+<span class="comment"># Use multiple vault passwords</span>
+ansible-playbook playbooks/deploy.yml \
+  --vault-id prod@~/.vault_pass_prod \
+  --vault-id staging@~/.vault_pass_staging</code></pre>
+
+            <h3>🔒 Vault Password File (Production)</h3>
+
+            <div class="code-header">Create Password File</div>
+            <pre><code><span class="comment"># Store vault password in file (secure it properly!)</span>
+echo 'YourVaultPassword' > ~/.vault_pass
+chmod 600 ~/.vault_pass
+
+<span class="comment"># Add to ansible.cfg</span>
+cat >> ansible.cfg &lt;&lt;'EOF'
+
+[defaults]
+vault_password_file = ~/.vault_pass
+EOF
+
+<span class="comment"># Now you can run playbooks without --ask-vault-pass</span>
+ansible-playbook playbooks/deploy.yml</code></pre>
+
+            <div class="concept-box warning">
+                <div class="concept-title">🎯 Production Vault Strategy</div>
+                <h4>Best Practices for 100+ Servers:</h4>
+                <ul>
+                    <li><strong>Separate vaults</strong> - Different vault passwords for production/staging</li>
+                    <li><strong>Git-ignored password files</strong> - Add <code>.vault_pass*</code> to .gitignore</li>
+                    <li><strong>CI/CD integration</strong> - Store vault passwords in secure CI/CD secrets</li>
+                    <li><strong>Variable naming</strong> - Prefix vault variables with <code>vault_</code></li>
+                    <li><strong>Rotation</strong> - Regularly rotate vault passwords</li>
+                </ul>
+            </div>
+
+            <h3>🔐 Encrypting Specific Variables</h3>
+
+            <div class="code-header">Inline Encrypted Variables</div>
+            <pre><code><span class="yaml">---</span>
+<span class="comment"># Regular variables</span>
+<span class="key">db_host:</span> <span class="string">localhost</span>
+<span class="key">db_port:</span> <span class="number">5432</span>
+
+<span class="comment"># Encrypted variable (generated with ansible-vault encrypt_string)</span>
+<span class="key">db_password:</span> <span class="string">!vault |
+          $ANSIBLE_VAULT;1.1;AES256
+          66386439653963636334653065356462643366633936383530373833633066616134386564303030
+          3438626531306437363562643639356634386633663463650a626363663033663034653238653237
+          63376633373436306337643534326433626566396430646561396533353637643863333534656437
+          3236393966313965610a316439383034376536623666303234376461323465336564373731646632
+          3633</span></code></pre>
+        </section>
+
+        <section id="tower" class="section">
+            <h2>10. Ansible Tower / AWX</h2>
+
+            <div class="concept-box">
+                <div class="concept-title">🏢 What is Ansible Tower/AWX?</div>
+                <p><strong>Ansible Tower</strong> (enterprise) and <strong>AWX</strong> (open-source) provide a web UI, REST API, and enterprise features for Ansible automation.</p>
+                <div class="grid-2" style="margin-top: 15px;">
+                    <div>
+                        <div class="badge badge-primary">AWX</div> - Free, open-source
+                    </div>
+                    <div>
+                        <div class="badge badge-warning">Tower</div> - Red Hat commercial product
+                    </div>
+                </div>
+            </div>
+
+            <h3>🎯 Key Features</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Feature</th>
+                        <th>Benefit for 100+ Servers</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Web UI</strong></td>
+                        <td>Visual dashboards, job monitoring, easier for team collaboration</td>
+                    </tr>
+                    <tr>
+                        <td><strong>RBAC</strong></td>
+                        <td>Role-Based Access Control - different team members, different permissions</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Job Scheduling</strong></td>
+                        <td>Cron-like scheduling for regular updates, backups, maintenance</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Credentials Management</strong></td>
+                        <td>Secure storage of SSH keys, vault passwords, API tokens</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Job Templates</strong></td>
+                        <td>Pre-configured playbook runs with specific inventories/credentials</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Notifications</strong></td>
+                        <td>Slack, email, webhooks when jobs succeed/fail</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Audit Trail</strong></td>
+                        <td>Complete history of who ran what, when, and results</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>🛠️ Installing AWX (Open Source)</h3>
+
+            <div class="code-header">AWX Installation via Docker/K8s</div>
+            <pre><code><span class="comment"># Prerequisites: Docker, Docker Compose, or Kubernetes</span>
+
+<span class="comment"># Method 1: Docker Compose (Quickest)</span>
+git clone https://github.com/ansible/awx.git
+cd awx
+git checkout <latest-version>
+
+<span class="comment"># Install via operator on K8s (Recommended for production)</span>
+kubectl apply -f https://raw.githubusercontent.com/ansible/awx-operator/devel/deploy/awx-operator.yaml
+
+<span class="comment"># Create AWX instance</span>
+cat > awx-instance.yml &lt;&lt;'EOF'
+apiVersion: awx.ansible.com/v1beta1
+kind: AWX
+metadata:
+  name: awx
+spec:
+  service_type: NodePort
+  ingress_type: none
+EOF
+
+kubectl apply -f awx-instance.yml</code></pre>
+
+            <h3>🎨 AWX Architecture</h3>
+
+            <div class="architecture-diagram">
+                <div style="text-align: center; margin: 20px 0;">
+                    <div class="flow-step">Web UI</div>
+                    <div class="flow-step">REST API</div>
+                    <br/>
+                    <span class="arrow">↓</span>
+                    <br/>
+                    <div class="flow-step">AWX Server</div>
+                    <br/>
+                    <span class="arrow">↓</span>
+                    <br/>
+                    <div class="flow-step">Task Runner (Celery)</div>
+                    <br/>
+                    <span class="arrow">↓</span>
+                    <br/>
+                    <div class="flow-step">Your 100+ Servers</div>
+                </div>
+            </div>
+
+            <h3>📋 Core Concepts</h3>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h4>Organizations</h4>
+                    <p>Top-level container (e.g., "Production", "IT Team")</p>
+                    <div class="badge badge-primary">Multi-tenant</div>
+                </div>
+                <div class="card">
+                    <h4>Projects</h4>
+                    <p>Git repos containing your playbooks</p>
+                    <div class="badge badge-info">Auto-sync</div>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h4>Inventories</h4>
+                    <p>Your server lists (static or dynamic)</p>
+                    <div class="badge badge-success">Multi-source</div>
+                </div>
+                <div class="card">
+                    <h4>Job Templates</h4>
+                    <p>Pre-configured playbook + inventory + credentials</p>
+                    <div class="badge badge-warning">One-click</div>
+                </div>
+            </div>
+
+            <h3>🚀 Typical Workflow</h3>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <strong>1. Create Organization</strong><br/>
+                    Example: "MyCompany Infrastructure"
+                </div>
+                <div class="timeline-item">
+                    <strong>2. Add Project</strong><br/>
+                    Link to your Git repo with Ansible playbooks
+                </div>
+                <div class="timeline-item">
+                    <strong>3. Create Inventory</strong><br/>
+                    Import your 100+ servers (static or AWS dynamic)
+                </div>
+                <div class="timeline-item">
+                    <strong>4. Add Credentials</strong><br/>
+                    SSH keys, vault passwords, AWS credentials
+                </div>
+                <div class="timeline-item">
+                    <strong>5. Create Job Template</strong><br/>
+                    Combine: Project + Playbook + Inventory + Credentials
+                </div>
+                <div class="timeline-item">
+                    <strong>6. Launch Job</strong><br/>
+                    Click "Launch" button or schedule it
+                </div>
+            </div>
+
+            <h3>🔔 Notifications Setup</h3>
+
+            <div class="code-header">Notification Example (Slack)</div>
+            <pre><code><span class="comment"># In AWX UI:</span>
+<span class="comment"># Settings → Notifications → Add</span>
+
+<span class="comment"># Type: Slack</span>
+<span class="comment"># Name: "Deployment Notifications"</span>
+<span class="comment"># Webhook URL: https://hooks.slack.com/services/YOUR/WEBHOOK/URL</span>
+
+<span class="comment"># Then attach to Job Templates:</span>
+<span class="comment"># Job Template → Notifications → Enable on Success/Failure</span></code></pre>
+
+            <h3>🔐 RBAC Example</h3>
+
+            <div class="concept-box">
+                <div class="concept-title">Role-Based Access Control Scenario</div>
+                <ul>
+                    <li><strong>Admin Team</strong> - Full access to all inventories and playbooks</li>
+                    <li><strong>Web Team</strong> - Can deploy webserver playbooks only</li>
+                    <li><strong>DB Team</strong> - Can deploy database playbooks only</li>
+                    <li><strong>Auditors</strong> - Read-only access to job history</li>
+                </ul>
+            </div>
+
+            <h3>💡 Tower/AWX vs. CLI Ansible</h3>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Aspect</th>
+                        <th>CLI Ansible</th>
+                        <th>Tower/AWX</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Access</strong></td>
+                        <td>SSH to control node</td>
+                        <td>Web UI from anywhere</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Team Collaboration</strong></td>
+                        <td>Shared credentials needed</td>
+                        <td>RBAC, individual accounts</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Scheduling</strong></td>
+                        <td>Manual cron setup</td>
+                        <td>Built-in scheduler</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Audit</strong></td>
+                        <td>Manual logging</td>
+                        <td>Automatic audit trail</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Cost</strong></td>
+                        <td>Free</td>
+                        <td>AWX: Free, Tower: Paid</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="concept-box success">
+                <div class="concept-title">💼 When to Use Tower/AWX for Your Setup?</div>
+                <p><strong>Consider using it when:</strong></p>
+                <ul>
+                    <li>Multiple team members need to run playbooks</li>
+                    <li>You need scheduled automated tasks (nightly backups, weekly updates)</li>
+                    <li>Compliance requires audit trails</li>
+                    <li>You want a "push-button" deployment interface</li>
+                    <li>Managing 50+ servers (definitely at 100+)</li>
+                </ul>
+            </div>
+        </section>
+
+        <section id="best-practices" class="section">
+            <h2>11. Production Best Practices</h2>
+
+            <div class="concept-box danger">
+                <div class="concept-title">⚠️ Golden Rules for 100+ Servers</div>
+                <ol>
+                    <li><strong>Always test on staging first</strong></li>
+                    <li><strong>Use --check before actual run</strong></li>
+                    <li><strong>Start with --limit on small subset</strong></li>
+                    <li><strong>Keep vault passwords secure</strong></li>
+                    <li><strong>Use version control (Git)</strong></li>
+                </ol>
+            </div>
+
+            <h3>📁 Directory Structure Best Practices</h3>
+
+            <pre><code>production-ansible/
+├── <span class="key">ansible.cfg</span>
+├── <span class="key">README.md</span>
+├── <span class="key">.gitignore</span>
+├── <span class="key">requirements.yml</span>        <span class="comment"># Galaxy roles</span>
+│
+├── <span class="key">inventories/</span>
+│   ├── production/
+│   │   ├── hosts.yml
+│   │   ├── aws_ec2.yml       <span class="comment"># Dynamic inventory</span>
+│   │   └── group_vars/
+│   │       ├── all/
+│   │       │   ├── vars.yml
+│   │       │   └── vault.yml
+│   │       ├── webservers.yml
+│   │       └── databases.yml
+│   └── staging/
+│       └── ...
+│
+├── <span class="key">playbooks/</span>
+│   ├── site.yml             <span class="comment"># Master playbook</span>
+│   ├── webservers.yml
+│   ├── databases.yml
+│   └── maintenance/
+│       ├── update.yml
+│       └── backup.yml
+│
+├── <span class="key">roles/</span>
+│   ├── common/
+│   ├── nginx/
+│   ├── postgresql/
+│   └── monitoring/
+│
+└── <span class="key">scripts/</span>
+    ├── deploy.sh            <span class="comment"># Deployment wrapper</span>
+    └── rollback.sh</code></pre>
+
+            <h3>🎯 Idempotency</h3>
+
+            <div class="concept-box success">
+                <div class="concept-title">✅ Good: Idempotent Tasks</div>
+                <pre><code><span class="comment"># Can run multiple times safely</span>
+- <span class="key">name:</span> <span class="string">Ensure Nginx is installed</span>
+  <span class="yaml">apt:</span>
+    <span class="key">name:</span> <span class="string">nginx</span>
+    <span class="key">state:</span> <span class="string">present</span>
+
+- <span class="key">name:</span> <span class="string">Ensure Nginx is running</span>
+  <span class="yaml">service:</span>
+    <span class="key">name:</span> <span class="string">nginx</span>
+    <span class="key">state:</span> <span class="string">started</span></code></pre>
+            </div>
+
+            <div class="concept-box danger">
+                <div class="concept-title">❌ Bad: Non-Idempotent</div>
+                <pre><code><span class="comment"># Will fail or cause issues on second run</span>
+- <span class="key">name:</span> <span class="string">Bad - creates duplicate user</span>
+  <span class="yaml">shell:</span> <span class="string">useradd myuser</span>
+
+- <span class="key">name:</span> <span class="string">Bad - appends every time</span>
+  <span class="yaml">shell:</span> <span class="string">echo "alias ll='ls -la'" >> ~/.bashrc</span></code></pre>
+            </div>
+
+            <h3>🚦 Testing Strategy</h3>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <strong>1. Syntax Check</strong>
+                    <pre><code>ansible-playbook playbooks/site.yml --syntax-check</code></pre>
+                </div>
+                <div class="timeline-item">
+                    <strong>2. Dry Run (Check Mode)</strong>
+                    <pre><code>ansible-playbook playbooks/site.yml --check --diff</code></pre>
+                </div>
+                <div class="timeline-item">
+                    <strong>3. Limited Deployment</strong>
+                    <pre><code>ansible-playbook playbooks/site.yml --limit "ionos-web-01"</code></pre>
+                </div>
+                <div class="timeline-item">
+                    <strong>4. Staging Environment</strong>
+                    <pre><code>ansible-playbook -i inventories/staging playbooks/site.yml</code></pre>
+                </div>
+                <div class="timeline-item">
+                    <strong>5. Production Rollout</strong>
+                    <pre><code>ansible-playbook -i inventories/production playbooks/site.yml</code></pre>
+                </div>
+            </div>
+
+            <h3>📊 Performance Optimization</h3>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h4>Parallel Execution</h4>
+                    <pre><code><span class="comment"># Run on 50 servers at once</span>
+ansible-playbook playbook.yml -f 50
+
+<span class="comment"># In ansible.cfg</span>
+[defaults]
+forks = 50</code></pre>
+                </div>
+                <div class="card">
+                    <h4>Fact Caching</h4>
+                    <pre><code><span class="comment"># In ansible.cfg</span>
+[defaults]
+gathering = smart
+fact_caching = jsonfile
+fact_caching_connection = /tmp/facts
+fact_caching_timeout = 86400</code></pre>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h4>SSH Pipelining</h4>
+                    <pre><code><span class="comment"># In ansible.cfg</span>
+[ssh_connection]
+pipelining = True</code></pre>
+                </div>
+                <div class="card">
+                    <h4>Async Tasks</h4>
+                    <pre><code>- <span class="key">name:</span> <span class="string">Long running task</span>
+  <span class="yaml">command:</span> <span class="string">/usr/bin/long_task</span>
+  <span class="key">async:</span> <span class="number">3600</span>
+  <span class="key">poll:</span> <span class="number">0</span></code></pre>
+                </div>
+            </div>
+
+            <h3>🔒 Security Best Practices</h3>
+
+            <ul>
+                <li><strong>SSH Keys</strong> - Use dedicated Ansible SSH keys, not personal keys</li>
+                <li><strong>Vault Everything</strong> - Encrypt all passwords, keys, certificates</li>
+                <li><strong>Least Privilege</strong> - Use become only when needed</li>
+                <li><strong>Audit Logs</strong> - Enable logging in ansible.cfg</li>
+                <li><strong>Separate Environments</strong> - Different vault passwords for prod/staging</li>
+                <li><strong>No Passwords in Inventory</strong> - Use vault or external secrets manager</li>
+            </ul>
+
+            <h3>📝 Documentation & Naming</h3>
+
+            <div class="concept-box">
+                <div class="concept-title">✅ Good Naming Conventions</div>
+                <pre><code><span class="comment"># Playbook names - descriptive, action-oriented</span>
+playbooks/deploy-webapp.yml
+playbooks/update-all-servers.yml
+playbooks/backup-databases.yml
+
+<span class="comment"># Role names - noun-based</span>
+roles/nginx/
+roles/postgresql/
+roles/monitoring/
+
+<span class="comment"># Task names - describe what, not how</span>
+- <span class="key">name:</span> <span class="string">Ensure Nginx is installed</span>  <span class="comment"># Good</span>
+- <span class="key">name:</span> <span class="string">apt install nginx</span>          <span class="comment"># Bad</span></code></pre>
+            </div>
+
+            <h3>🔄 Version Control (.gitignore)</h3>
+
+            <div class="code-header">.gitignore</div>
+            <pre><code><span class="comment"># Vault password files</span>
+*.vault_pass
+.vault_pass*
+
+<span class="comment"># Retry files</span>
+*.retry
+
+<span class="comment"># Cache</span>
+*.pyc
+__pycache__/
+.cache/
+
+<span class="comment"># Logs</span>
+*.log
+
+<span class="comment"># Environment-specific (if you have them)</span>
+.env
+secrets/</code></pre>
+
+            <h3>🎯 Error Handling</h3>
+
+            <div class="code-header">Proper Error Handling</div>
+            <pre><code><span class="yaml">tasks:</span>
+  - <span class="key">name:</span> <span class="string">Attempt risky operation</span>
+    <span class="yaml">command:</span> <span class="string">/usr/bin/risky_command</span>
+    <span class="key">register:</span> <span class="string">result</span>
+    <span class="key">ignore_errors:</span> <span class="boolean">yes</span>
+  
+  - <span class="key">name:</span> <span class="string">Handle failure</span>
+    <span class="yaml">debug:</span>
+      <span class="key">msg:</span> <span class="string">"Command failed, but continuing..."</span>
+    <span class="key">when:</span> <span class="string">result.failed</span>
+  
+  - <span class="key">name:</span> <span class="string">Fail with custom message</span>
+    <span class="yaml">fail:</span>
+      <span class="key">msg:</span> <span class="string">"Critical error occurred"</span>
+    <span class="key">when:</span> <span class="string">result.rc > 5</span>
+
+  - <span class="key">name:</span> <span class="string">Always run cleanup</span>
+    <span class="yaml">file:</span>
+      <span class="key">path:</span> <span class="string">/tmp/cleanup</span>
+      <span class="key">state:</span> <span class="string">absent</span>
+    <span class="key">tags:</span> <span class="string">always</span></code></pre>
+        </section>
+
+        <section id="real-world" class="section">
+            <h2>12. Real-World Implementation for Your 100+ Servers</h2>
+
+            <div class="concept-box success">
+                <div class="concept-title">🎯 Your Infrastructure at a Glance</div>
+                <p>Let's build a complete, production-ready Ansible setup for managing 100+ servers across IONOS and AWS.</p>
+            </div>
+
+            <h3>📋 Complete Implementation Plan</h3>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <strong>Phase 1: Foundation (Week 1)</strong>
+                    <ul>
+                        <li>Setup control node</li>
+                        <li>Configure SSH access to all servers</li>
+                        <li>Create directory structure</li>
+                        <li>Build inventory (static + dynamic)</li>
+                    </ul>
+                </div>
+                <div class="timeline-item">
+                    <strong>Phase 2: Common Configuration (Week 2)</strong>
+                    <ul>
+                        <li>Create "common" role (users, security, monitoring)</li>
+                        <li>Test on 2-3 servers</li>
+                        <li>Roll out to all servers</li>
+                    </ul>
+                </div>
+                <div class="timeline-item">
+                    <strong>Phase 3: Application Roles (Weeks 3-4)</strong>
+                    <ul>
+                        <li>Create nginx, postgresql, redis roles</li>
+                        <li>Template configurations</li>
+                        <li>Deploy to respective server groups</li>
+                    </ul>
+                </div>
+                <div class="timeline-item">
+                    <strong>Phase 4: Automation & CI/CD (Week 5+)</strong>
+                    <ul>
+                        <li>Setup AWX/Tower (optional)</li>
+                        <li>Create deployment pipelines</li>
+                        <li>Schedule maintenance tasks</li>
+                    </ul>
+                </div>
+            </div>
+
+            <h3>🚀 Complete Example: Full Stack Deployment</h3>
+
+            <div class="code-header">playbooks/site.yml - Master Playbook</div>
+            <pre><code><span class="yaml">---</span>
+<span class="comment"># Master playbook for entire infrastructure</span>
+
+- <span class="key">name:</span> <span class="string">Configure all servers - common setup</span>
+  <span class="key">hosts:</span> <span class="string">all</span>
+  <span class="key">become:</span> <span class="boolean">yes</span>
+  <span class="key">roles:</span>
+    - common
+    - security
+    - monitoring
+
+- <span class="key">name:</span> <span class="string">Configure web servers</span>
+  <span class="key">hosts:</span> <span class="string">webservers</span>
+  <span class="key">become:</span> <span class="boolean">yes</span>
+  <span class="key">roles:</span>
+    - nginx
+    - php
+    - ssl
+
+- <span class="key">name:</span> <span class="string">Configure database servers</span>
+  <span class="key">hosts:</span> <span class="string">databases</span>
+  <span class="key">become:</span> <span class="boolean">yes</span>
+  <span class="key">roles:</span>
+    - postgresql
+    - backup
+
+- <span class="key">name:</span> <span class="string">Configure cache servers</span>
+  <span class="key">hosts:</span> <span class="string">cache</span>
+  <span class="key">become:</span> <span class="boolean">yes</span>
+  <span class="key">roles:</span>
+    - redis</code></pre>
+
+            <h3>🛡️ Common Role Example</h3>
+
+            <div class="code-header">roles/common/tasks/main.yml</div>
+            <pre><code><span class="yaml">---</span>
+- <span class="key">name:</span> <span class="string">Set timezone</span>
+  <span class="yaml">timezone:</span>
+    <span class="key">name:</span> <span class="string">"{{ timezone }}"</span>
+
+- <span class="key">name:</span> <span class="string">Update and upgrade packages</span>
+  <span class="yaml">apt:</span>
+    <span class="key">upgrade:</span> <span class="string">dist</span>
+    <span class="key">update_cache:</span> <span class="boolean">yes</span>
+    <span class="key">cache_valid_time:</span> <span class="number">3600</span>
+  <span class="key">when:</span> <span class="string">ansible_os_family == "Debian"</span>
+
+- <span class="key">name:</span> <span class="string">Install common packages</span>
+  <span class="yaml">apt:</span>
+    <span class="key">name:</span> <span class="string">"{{ common_packages }}"</span>
+    <span class="key">state:</span> <span class="string">present</span>
+
+- <span class="key">name:</span> <span class="string">Create admin users</span>
+  <span class="yaml">user:</span>
+    <span class="key">name:</span> <span class="string">"{{ item.name }}"</span>
+    <span class="key">groups:</span> <span class="string">"{{ item.groups }}"</span>
+    <span class="key">state:</span> <span class="string">present</span>
+    <span class="key">shell:</span> <span class="string">/bin/bash</span>
+  <span class="key">loop:</span> <span class="string">"{{ admin_users }}"</span>
+
+- <span class="key">name:</span> <span class="string">Configure SSH keys for admins</span>
+  <span class="yaml">authorized_key:</span>
+    <span class="key">user:</span> <span class="string">"{{ item.name }}"</span>
+    <span class="key">key:</span> <span class="string">"{{ item.ssh_key }}"</span>
+    <span class="key">state:</span> <span class="string">present</span>
+  <span class="key">loop:</span> <span class="string">"{{ admin_users }}"</span>
+
+- <span class="key">name:</span> <span class="string">Configure NTP</span>
+  <span class="yaml">template:</span>
+    <span class="key">src:</span> <span class="string">ntp.conf.j2</span>
+    <span class="key">dest:</span> <span class="string">/etc/ntp.conf</span>
+  <span class="key">notify:</span> <span class="string">Restart NTP</span>
+
+- <span class="key">name:</span> <span class="string">Install and configure fail2ban</span>
+  <span class="yaml">include_tasks:</span> <span class="string">fail2ban.yml</span></code></pre>
+
+            <h3>📊 Deployment Script</h3>
+
+            <div class="code-header">scripts/deploy.sh</div>
+            <pre><code>#!/bin/bash
+set -e
+
+<span class="comment"># Colors for output</span>
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+YELLOW='\033[1;33m'
+NC='\033[0m'
+
+echo -e "${GREEN}========================================${NC}"
+echo -e "${GREEN}  Ansible Deployment Script${NC}"
+echo -e "${GREEN}========================================${NC}"
+
+<span class="comment"># Check syntax</span>
+echo -e "\n${YELLOW}1. Checking playbook syntax...${NC}"
+ansible-playbook playbooks/site.yml --syntax-check
+echo -e "${GREEN}✓ Syntax OK${NC}"
+
+<span class="comment"># Dry run</span>
+echo -e "\n${YELLOW}2. Running dry-run...${NC}"
+read -p "Continue with dry-run? (y/n) " -n 1 -r
+echo
+if [[ $REPLY =~ ^[Yy]$ ]]; then
+    ansible-playbook playbooks/site.yml --check --diff
+    echo -e "${GREEN}✓ Dry-run complete${NC}"
+fi
+
+<span class="comment"># Test on single server</span>
+echo -e "\n${YELLOW}3. Testing on single server...${NC}"
+read -p "Enter hostname to test (e.g., ionos-web-01): " TEST_HOST
+ansible-playbook playbooks/site.yml --limit "$TEST_HOST"
+echo -e "${GREEN}✓ Test deployment complete${NC}"
+
+<span class="comment"># Confirm production deployment</span>
+echo -e "\n${RED}WARNING: About to deploy to PRODUCTION${NC}"
+read -p "Deploy to all servers? (yes/no) " -r
+if [[ $REPLY == "yes" ]]; then
+    echo -e "${YELLOW}Deploying to production...${NC}"
+    ansible-playbook playbooks/site.yml
+    echo -e "${GREEN}✓ Production deployment complete!${NC}"
+else
+    echo -e "${RED}Deployment cancelled${NC}"
+    exit 1
+fi</code></pre>
+
+            <h3>🔄 Maintenance Playbook</h3>
+
+            <div class="code-header">playbooks/maintenance/weekly-update.yml</div>
+            <pre><code><span class="yaml">---</span>
+<span class="comment"># Weekly maintenance playbook</span>
+- <span class="key">name:</span> <span class="string">Weekly server maintenance</span>
+  <span class="key">hosts:</span> <span class="string">all</span>
+  <span class="key">become:</span> <span class="boolean">yes</span>
+  <span class="key">serial:</span> <span class="number">10</span>  <span class="comment"># Update 10 servers at a time</span>
+  
+  <span class="key">tasks:</span>
+    - <span class="key">name:</span> <span class="string">Update package cache</span>
+      <span class="yaml">apt:</span>
+        <span class="key">update_cache:</span> <span class="boolean">yes</span>
+        <span class="key">cache_valid_time:</span> <span class="number">0</span>
+      <span class="key">when:</span> <span class="string">ansible_os_family == "Debian"</span>
+    
+    - <span class="key">name:</span> <span class="string">Check for available updates</span>
+      <span class="yaml">command:</span> <span class="string">apt list --upgradable</span>
+      <span class="key">register:</span> <span class="string">updates</span>
+      <span class="key">changed_when:</span> <span class="boolean">false</span>
+    
+    - <span class="key">name:</span> <span class="string">Upgrade packages</span>
+      <span class="yaml">apt:</span>
+        <span class="key">upgrade:</span> <span class="string">dist</span>
+      <span class="key">when:</span> <span class="string">ansible_os_family == "Debian"</span>
+    
+    - <span class="key">name:</span> <span class="string">Remove unused packages</span>
+      <span class="yaml">apt:</span>
+        <span class="key">autoremove:</span> <span class="boolean">yes</span>
+        <span class="key">purge:</span> <span class="boolean">yes</span>
+    
+    - <span class="key">name:</span> <span class="string">Check if reboot required</span>
+      <span class="yaml">stat:</span>
+        <span class="key">path:</span> <span class="string">/var/run/reboot-required</span>
+      <span class="key">register:</span> <span class="string">reboot_required</span>
+    
+    - <span class="key">name:</span> <span class="string">Reboot if needed</span>
+      <span class="yaml">reboot:</span>
+        <span class="key">msg:</span> <span class="string">"Reboot by Ansible"</span>
+        <span class="key">reboot_timeout:</span> <span class="number">300</span>
+      <span class="key">when:</span> <span class="string">reboot_required.stat.exists</span></code></pre>
+
+            <h3>📈 Monitoring Integration</h3>
+
+            <div class="code-header">roles/monitoring/tasks/main.yml</div>
+            <pre><code><span class="yaml">---</span>
+<span class="comment"># Install Prometheus node exporter on all servers</span>
+- <span class="key">name:</span> <span class="string">Download node exporter</span>
+  <span class="yaml">get_url:</span>
+    <span class="key">url:</span> <span class="string">https://github.com/prometheus/node_exporter/releases/download/v1.6.0/node_exporter-1.6.0.linux-amd64.tar.gz</span>
+    <span class="key">dest:</span> <span class="string">/tmp/node_exporter.tar.gz</span>
+
+- <span class="key">name:</span> <span class="string">Extract node exporter</span>
+  <span class="yaml">unarchive:</span>
+    <span class="key">src:</span> <span class="string">/tmp/node_exporter.tar.gz</span>
+    <span class="key">dest:</span> <span class="string">/usr/local/bin/</span>
+    <span class="key">remote_src:</span> <span class="boolean">yes</span>
+    <span class="key">extra_opts:</span> <span class="string">[--strip-components=1]</span>
+
+- <span class="key">name:</span> <span class="string">Create node exporter service</span>
+  <span class="yaml">template:</span>
+    <span class="key">src:</span> <span class="string">node_exporter.service.j2</span>
+    <span class="key">dest:</span> <span class="string">/etc/systemd/system/node_exporter.service</span>
+  <span class="key">notify:</span> <span class="string">Restart node exporter</span>
+
+- <span class="key">name:</span> <span class="string">Start and enable node exporter</span>
+  <span class="yaml">systemd:</span>
+    <span class="key">name:</span> <span class="string">node_exporter</span>
+    <span class="key">state:</span> <span class="string">started</span>
+    <span class="key">enabled:</span> <span class="boolean">yes</span>
+    <span class="key">daemon_reload:</span> <span class="boolean">yes</span></code></pre>
+
+            <h3>🎓 Learning Roadmap</h3>
+
+            <div class="concept-box">
+                <div class="concept-title">📚 Next Steps After This Guide</div>
+                <ol style="margin-left: 20px;">
+                    <li><strong>Practice</strong> - Start with 2-3 test servers before touching production</li>
+                    <li><strong>Read Official Docs</strong> - https://docs.ansible.com</li>
+                    <li><strong>Explore Galaxy</strong> - Check existing roles before creating your own</li>
+                    <li><strong>Join Community</strong> - r/ansible, Ansible mailing list, Discord</li>
+                    <li><strong>Advanced Topics</strong>:
+                        <ul>
+                            <li>Ansible Collections</li>
+                            <li>Custom Modules</li>
+                            <li>Dynamic Inventory Plugins</li>
+                            <li>Testing with Molecule</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+
+            <h3>🔗 Essential Resources</h3>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h4>📖 Documentation</h4>
+                    <ul>
+                        <li>Official Docs: docs.ansible.com</li>
+                        <li>Module Index: docs.ansible.com/modules</li>
+                        <li>Best Practices: docs.ansible.com/best_practices</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h4>🌍 Community</h4>
+                    <ul>
+                        <li>Galaxy: galaxy.ansible.com</li>
+                        <li>GitHub: github.com/ansible</li>
+                        <li>Reddit: r/ansible</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="concept-box success" style="margin-top: 40px; text-align: center;">
+                <h2 style="color: var(--accent); margin: 0;">🎉 You're Ready!</h2>
+                <p style="font-size: 1.2em; margin-top: 15px;">
+                    You now have the knowledge to manage 100+ servers with Ansible.<br/>
+                    Start small, test thoroughly, and scale gradually.
+                </p>
+                <p style="margin-top: 20px; opacity: 0.8;">
+                    <strong>Remember:</strong> Infrastructure as Code is a journey, not a destination.
+                </p>
+            </div>
+        </section>
+
+        <footer style="text-align: center; padding: 40px; color: var(--accent); opacity: 0.7;">
+            <p>Happy Automating! 🚀</p>
+            <p style="font-size: 0.9em; margin-top: 10px;">Made with ❤️ for Infrastructure Engineers</p>
+        </footer>
+    </div>
+
+    <script>
+        // Add smooth scrolling to navigation links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Highlight current section in TOC
+        window.addEventListener('scroll', () => {
+            const sections = document.querySelectorAll('.section');
+            const tocLinks = document.querySelectorAll('.toc a');
+            
+            let current = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= sectionTop - 100) {
+                    current = section.getAttribute('id');
+                }
+            });
+
+            tocLinks.forEach(link => {
+                link.style.fontWeight = 'normal';
+                link.style.color = 'var(--accent)';
+                if (link.getAttribute('href') === `#${current}`) {
+                    link.style.fontWeight = 'bold';
+                    link.style.color = 'var(--primary)';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
